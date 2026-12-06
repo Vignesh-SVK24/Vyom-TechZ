@@ -1,26 +1,353 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg-primary: #f8f3ea;
+  --bg-secondary: #e8dccb;
+  --bg-elevated: rgba(255, 255, 255, 0.78);
+  --bg-glass: rgba(248, 243, 234, 0.78);
+  --bg-glass-strong: rgba(255, 255, 255, 0.88);
+  --text-primary: #241a14;
+  --text-secondary: #5b4632;
+  --text-muted: #6f5d4b;
+  --accent-gold: #c8792c;
+  --accent-champagne: #f4d9a0;
+  --accent-amber: #c8792c;
+  --border-glass: rgba(91, 70, 50, 0.16);
+  --border-strong: rgba(91, 70, 50, 0.28);
+  --shadow-glass: 0 20px 50px rgba(36, 26, 20, 0.08);
+  --glow-amber: rgba(200, 121, 44, 0.16);
+  --outline-stroke: #f4d9a0;
+
+  /* Default section tokens (Warm Cream) */
+  --sec-bg: #f8f3ea;
+  --sec-surface: #e8dccb;
+  --sec-text: #241a14;
+  --sec-text-secondary: #5b4632;
+  --sec-text-muted: #6f5d4b;
+  --sec-accent: #c8792c;
+  --sec-border: rgba(91, 70, 50, 0.18);
+}
+
+.dark {
+  --bg-primary: #241a14;
+  --bg-secondary: #2d2119;
+  --bg-elevated: rgba(58, 42, 31, 0.78);
+  --bg-glass: rgba(36, 26, 20, 0.72);
+  --bg-glass-strong: rgba(45, 33, 25, 0.88);
+  --text-primary: #f8f3ea;
+  --text-secondary: #e8dccb;
+  --text-muted: #b7a896;
+  --accent-gold: #f4d9a0;
+  --accent-champagne: #f4d9a0;
+  --accent-amber: #c8792c;
+  --border-glass: rgba(244, 217, 160, 0.16);
+  --border-strong: rgba(244, 217, 160, 0.3);
+  --shadow-glass: 0 24px 60px rgba(0, 0, 0, 0.42);
+  --glow-amber: rgba(200, 121, 44, 0.24);
+  --outline-stroke: #f4d9a0;
+
+  /* Default dark section tokens */
+  --sec-bg: #241a14;
+  --sec-surface: #3a2a1f;
+  --sec-text: #f8f3ea;
+  --sec-text-secondary: #e8dccb;
+  --sec-text-muted: #b7a896;
+  --sec-accent: #f4d9a0;
+  --sec-border: rgba(244, 217, 160, 0.18);
+}
+
+/* ==========================================================================
+   SECTION-BY-SECTION BRAND COLOUR TOKENS
+   ========================================================================== */
+
+/* SECTION 01 — HERO (Gradient Exception 1: Deep Espresso -> Mocha Brown) */
+.section-hero {
+  background: linear-gradient(155deg, #241a14 0%, #3a2a1f 58%, #5b4632 100%);
+  --sec-text: #f8f3ea;
+  --sec-text-secondary: #e8dccb;
+  --sec-text-muted: #c7b8a6;
+  --sec-accent: #f4d9a0;
+  --sec-border: rgba(244, 217, 160, 0.22);
+  --outline-stroke: #f4d9a0;
+  color: var(--sec-text);
+}
+
+/* SECTION 02 — ABOUT US (Solid Warm Cream in Light / Secondary Espresso in Dark) */
+.section-about {
+  background-color: #f8f3ea;
+  --sec-bg: #f8f3ea;
+  --sec-surface: #e8dccb;
+  --sec-text: #241a14;
+  --sec-text-secondary: #5b4632;
+  --sec-text-muted: #6f5d4b;
+  --sec-accent: #c8792c;
+  --sec-border: rgba(91, 70, 50, 0.2);
+  color: var(--sec-text);
+}
+.dark .section-about {
+  background-color: #2d2119;
+  --sec-bg: #2d2119;
+  --sec-surface: #3a2a1f;
+  --sec-text: #f8f3ea;
+  --sec-text-secondary: #e8dccb;
+  --sec-text-muted: #b7a896;
+  --sec-accent: #f4d9a0;
+  --sec-border: rgba(244, 217, 160, 0.18);
+}
+
+/* SECTION 03 — OUR SERVICES (Solid Mocha Brown) */
+.section-services {
+  background-color: #5b4632;
+  --sec-bg: #5b4632;
+  --sec-surface: rgba(36, 26, 20, 0.56);
+  --sec-text: #f8f3ea;
+  --sec-text-secondary: #e8dccb;
+  --sec-text-muted: #d8c8b5;
+  --sec-accent: #f4d9a0;
+  --sec-border: rgba(244, 217, 160, 0.24);
+  color: var(--sec-text);
+}
+.dark .section-services {
+  background-color: #3a2a1f;
+  --sec-bg: #3a2a1f;
+}
+
+/* SECTION 04 — OUR PRINCIPLES (Solid Soft Beige in Light / Secondary Dark in Dark) */
+.section-principles {
+  background-color: #e8dccb;
+  --sec-bg: #e8dccb;
+  --sec-surface: #f8f3ea;
+  --sec-text: #241a14;
+  --sec-text-secondary: #5b4632;
+  --sec-text-muted: #6b5846;
+  --sec-accent: #c8792c;
+  --sec-border: rgba(91, 70, 50, 0.2);
+  color: var(--sec-text);
+}
+.dark .section-principles {
+  background-color: #2d2119;
+  --sec-bg: #2d2119;
+  --sec-surface: #3a2a1f;
+  --sec-text: #f8f3ea;
+  --sec-text-secondary: #e8dccb;
+  --sec-text-muted: #b7a896;
+  --sec-accent: #f4d9a0;
+  --sec-border: rgba(244, 217, 160, 0.2);
+}
+
+/* SECTION 05 — FEATURED PROJECTS (Solid Deep Espresso) */
+.section-projects {
+  background-color: #241a14;
+  --sec-bg: #241a14;
+  --sec-surface: #3a2a1f;
+  --sec-text: #f8f3ea;
+  --sec-text-secondary: #e8dccb;
+  --sec-text-muted: #b7a896;
+  --sec-accent: #f4d9a0;
+  --sec-border: rgba(244, 217, 160, 0.2);
+  color: var(--sec-text);
+}
+
+/* SECTION 06 — WHY CHOOSE US / OUR APPROACH (Solid Warm Cream) */
+.section-approach {
+  background-color: #f8f3ea;
+  --sec-bg: #f8f3ea;
+  --sec-surface: #e8dccb;
+  --sec-text: #241a14;
+  --sec-text-secondary: #5b4632;
+  --sec-text-muted: #6f5d4b;
+  --sec-accent: #c8792c;
+  --sec-border: rgba(91, 70, 50, 0.18);
+  color: var(--sec-text);
+}
+.dark .section-approach {
+  background-color: #2d2119;
+  --sec-bg: #2d2119;
+  --sec-surface: #3a2a1f;
+  --sec-text: #f8f3ea;
+  --sec-text-secondary: #e8dccb;
+  --sec-text-muted: #b7a896;
+  --sec-accent: #f4d9a0;
+  --sec-border: rgba(244, 217, 160, 0.18);
+}
+
+/* SECTION 07 — CAREERS (Solid Soft Beige) */
+.section-careers {
+  background-color: #e8dccb;
+  --sec-bg: #e8dccb;
+  --sec-surface: #f8f3ea;
+  --sec-text: #241a14;
+  --sec-text-secondary: #5b4632;
+  --sec-text-muted: #6b5846;
+  --sec-accent: #c8792c;
+  --sec-border: rgba(91, 70, 50, 0.2);
+  color: var(--sec-text);
+}
+.dark .section-careers {
+  background-color: #241a14;
+  --sec-bg: #241a14;
+  --sec-surface: #3a2a1f;
+  --sec-text: #f8f3ea;
+  --sec-text-secondary: #e8dccb;
+  --sec-text-muted: #b7a896;
+  --sec-accent: #f4d9a0;
+  --sec-border: rgba(244, 217, 160, 0.2);
+}
+
+/* SECTION 08 — CONTACT / FINAL CTA */
+.section-contact {
+  background-color: #f8f3ea;
+  --sec-bg: #f8f3ea;
+  --sec-surface: #e8dccb;
+  --sec-text: #241a14;
+  --sec-text-secondary: #5b4632;
+  --sec-text-muted: #6f5d4b;
+  --sec-accent: #c8792c;
+  --sec-border: rgba(91, 70, 50, 0.2);
+  color: var(--sec-text);
+}
+.dark .section-contact {
+  background-color: #2d2119;
+  --sec-bg: #2d2119;
+  --sec-surface: #3a2a1f;
+  --sec-text: #f8f3ea;
+  --sec-text-secondary: #e8dccb;
+  --sec-text-muted: #b7a896;
+  --sec-accent: #f4d9a0;
+  --sec-border: rgba(244, 217, 160, 0.2);
+}
+
+/* Gradient Exception 3: Final CTA Banner (Mocha Brown -> Burnt Amber) */
+.cta-brand-gradient {
+  background: linear-gradient(112deg, #5b4632 0%, #8c5c30 52%, #c8792c 100%);
+}
+
+/* Gradient Exception 2: Active Service Card (Mocha Brown -> Burnt Amber) */
+.service-card-active-gradient {
+  background: linear-gradient(145deg, #5b4632 0%, #88562b 58%, #c8792c 100%);
+}
+
+/* SECTION 09 — FOOTER (Solid Deep Espresso) */
+.section-footer {
+  background-color: #241a14;
+  --sec-text: #f8f3ea;
+  --sec-text-secondary: #e8dccb;
+  --sec-text-muted: #b7a896;
+  --sec-accent: #f4d9a0;
+  --sec-border: rgba(91, 70, 50, 0.55);
+  color: var(--sec-text);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-background: var(--bg-primary);
+  --color-foreground: var(--text-primary);
+  --color-mocha: #5b4632;
+  --color-champagne: #f4d9a0;
+  --color-amber-burnt: #c8792c;
+  --color-espresso: #241a14;
+  --color-cream: #f8f3ea;
+  --color-beige: #e8dccb;
+  --color-muted: var(--text-muted);
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-heading), ui-sans-serif, system-ui, sans-serif;
+  --font-script: var(--font-accent), cursive;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+  transition: background-color 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Strategic Glassmorphism */
+.glass-panel {
+  background: var(--bg-glass);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border-glass);
+  box-shadow: var(--shadow-glass);
+}
+
+.glass-panel-strong {
+  background: var(--bg-glass-strong);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-glass);
+}
+
+.glass-espresso {
+  background: rgba(36, 26, 20, 0.56);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(244, 217, 160, 0.24);
+  box-shadow: 0 20px 50px rgba(18, 12, 8, 0.32);
+}
+
+/* Editorial outline typography */
+.text-outline-display {
+  color: transparent;
+  -webkit-text-stroke: 1.75px var(--outline-stroke);
+}
+
+@media (min-width: 768px) {
+  .text-outline-display {
+    -webkit-text-stroke: 2.25px var(--outline-stroke);
+  }
+}
+
+/* Skeleton shimmer */
+@keyframes vyom-shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.skeleton-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.skeleton-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(244, 217, 160, 0.16) 50%,
+    transparent 100%
+  );
+  animation: vyom-shimmer 1.6s infinite;
+}
+
+:focus-visible {
+  outline: 2px solid #c8792c;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
