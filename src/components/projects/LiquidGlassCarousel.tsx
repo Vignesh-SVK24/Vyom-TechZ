@@ -1,12 +1,13 @@
 "use client";
 
-import React, { useCallback, useRef, useState } from "react";
+import React, { useCallback, useState } from "react";
 import Link from "next/link";
 import { motion, useReducedMotion, type PanInfo } from "motion/react";
 import { ArrowRight, Code2, ExternalLink, Layers } from "lucide-react";
 import { SliderControls } from "@/components/ui/SliderControls";
 import { SliderProgress } from "@/components/ui/SliderProgress";
 import { SPRING_TACTILE } from "@/lib/motion";
+import { useIsMobile } from "@/lib/useIsMobile";
 
 export interface LiquidGlassSlide {
   id: string;
@@ -50,8 +51,8 @@ export function LiquidGlassCarousel({
   viewAllLabel = "View All Projects",
 }: LiquidGlassCarouselProps) {
   const [rawIndex, setRawIndex] = useState(0);
-  const mobileTrackRef = useRef<HTMLDivElement>(null);
-  const prefersReducedMotion = useReducedMotion() ?? false;
+  const prefersReducedMotion = useReducedMotion();
+  const isMobile = useIsMobile();
 
   const total = items.length;
   const activeIndex = total > 0 ? ((rawIndex % total) + total) % total : 0;
@@ -71,9 +72,9 @@ export function LiquidGlassCarousel({
     _: MouseEvent | TouchEvent | PointerEvent,
     info: PanInfo
   ) => {
-    if (info.offset.x < -50 || info.velocity.x < -300) {
+    if (info.offset.x < -45 || info.velocity.x < -280) {
       handleNext();
-    } else if (info.offset.x > 50 || info.velocity.x > 300) {
+    } else if (info.offset.x > 45 || info.velocity.x > 280) {
       handlePrev();
     }
   };
@@ -88,29 +89,16 @@ export function LiquidGlassCarousel({
     }
   };
 
-  const scrollMobileTo = (index: number) => {
-    const track = mobileTrackRef.current;
-    if (!track) return;
-    const child = track.children[index] as HTMLElement | undefined;
-    if (child) {
-      const left = child.offsetLeft - (track.clientWidth - child.offsetWidth) / 2;
-      track.scrollTo({
-        left: Math.max(0, left),
-        behavior: prefersReducedMotion ? "auto" : "smooth",
-      });
-    }
-  };
-
   if (total === 0) return null;
 
   const isExpanded = variant === "expanded";
   const stageHeight = isExpanded
-    ? "h-[450px] lg:h-[490px]"
-    : "h-[400px] lg:h-[430px]";
+    ? "h-[410px] md:h-[450px] lg:h-[490px]"
+    : "h-[370px] md:h-[400px] lg:h-[430px]";
   const cardWidth = isExpanded
-    ? "w-[480px] lg:w-[600px]"
-    : "w-[400px] lg:w-[490px]";
-  const stepX = isExpanded ? 380 : 320;
+    ? "w-[82vw] max-w-[340px] md:max-w-none md:w-[480px] lg:w-[600px]"
+    : "w-[80vw] max-w-[330px] md:max-w-none md:w-[400px] lg:w-[490px]";
+  const stepX = isMobile ? 215 : isExpanded ? 380 : 320;
 
   const progressItems = items.map((item) => ({
     id: item.id,
@@ -138,10 +126,10 @@ export function LiquidGlassCarousel({
       <div className="relative overflow-hidden rounded-2xl border border-[#F4D9A0]/25">
         <div
           className={`flex ${
-            isExpanded ? "h-44 sm:h-52" : "h-36 sm:h-40"
+            isExpanded ? "h-36 sm:h-44 lg:h-52" : "h-32 sm:h-36 lg:h-40"
           } items-end justify-between bg-gradient-to-br ${
             VISUAL_GRADIENTS[item.accentTone]
-          } p-5 transition-transform duration-500 group-hover:scale-[1.03]`}
+          } p-4 sm:p-5 transition-transform duration-500 group-hover:scale-[1.03]`}
         >
           <div>
             <span className="inline-block rounded-full border border-[#F4D9A0]/35 bg-[#241A14]/90 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.2em] text-[#F4D9A0]">
@@ -151,7 +139,7 @@ export function LiquidGlassCarousel({
               {item.statusLabel}
             </p>
           </div>
-          <Layers className="h-9 w-9 text-[#F4D9A0]/45" />
+          <Layers className="h-8 w-8 text-[#F4D9A0]/45" />
         </div>
       </div>
 
@@ -238,149 +226,86 @@ export function LiquidGlassCarousel({
       tabIndex={0}
       className="focus:outline-none"
     >
-      {/* Desktop & Tablet Horizontal Layered Carousel */}
-      <div className="hidden md:block">
-        <motion.div
-          drag={total > 1 ? "x" : false}
-          dragConstraints={{ left: 0, right: 0 }}
-          dragElastic={0.14}
-          onDragEnd={handleDragEnd}
-          className={`relative mx-auto flex ${stageHeight} w-full max-w-6xl cursor-grab active:cursor-grabbing items-center justify-center overflow-hidden`}
-        >
-          {items.map((item, index) => {
-            const offset = getWrappedOffset(index, activeIndex, total);
-            const absOffset = Math.abs(offset);
-            const isActive = offset === 0;
+      {/* Unified Layered Liquid Glass Carousel (Mobile, Tablet & Desktop) */}
+      <motion.div
+        drag={total > 1 ? "x" : false}
+        dragConstraints={{ left: 0, right: 0 }}
+        dragElastic={0.14}
+        onDragEnd={handleDragEnd}
+        className={`relative mx-auto flex ${stageHeight} w-full max-w-6xl cursor-grab active:cursor-grabbing items-center justify-center overflow-hidden`}
+      >
+        {items.map((item, index) => {
+          const offset = getWrappedOffset(index, activeIndex, total);
+          const absOffset = Math.abs(offset);
+          const isActive = offset === 0;
 
-            const x = offset * stepX;
-            const scale =
-              absOffset === 0 ? 1 : absOffset === 1 ? 0.86 : 0.72;
-            const opacity =
-              absOffset === 0 ? 1 : absOffset === 1 ? 0.62 : 0.2;
-            const zIndex = 30 - absOffset * 10;
+          const x = offset * stepX;
+          const scale =
+            absOffset === 0 ? 1 : absOffset === 1 ? 0.86 : 0.72;
+          const opacity = isMobile
+            ? absOffset === 0
+              ? 1
+              : absOffset === 1
+              ? 0.55
+              : 0
+            : absOffset === 0
+            ? 1
+            : absOffset === 1
+            ? 0.62
+            : 0.2;
+          const zIndex = 30 - absOffset * 10;
 
-            return (
-              <motion.div
-                key={item.id}
-                animate={{ x, scale, opacity, zIndex }}
-                transition={
-                  prefersReducedMotion
-                    ? { duration: 0 }
-                    : { ...SPRING_TACTILE, opacity: { duration: 0.3 } }
-                }
-                style={{ zIndex }}
-                className={`absolute h-[92%] ${cardWidth}`}
-              >
-                {renderCard(item, isActive, index)}
-              </motion.div>
-            );
-          })}
-        </motion.div>
-
-        {/* Controls + Pagination + Optional View All Link */}
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
-          <SliderProgress
-            items={progressItems}
-            activeIndex={activeIndex}
-            onSelect={goTo}
-            announcement={`Project ${activeIndex + 1} of ${total}: ${
-              items[activeIndex].title
-            }`}
-          />
-
-          <div className="flex items-center gap-4">
-            {total > 1 && (
-              <SliderControls
-                onPrev={handlePrev}
-                onNext={handleNext}
-                prevLabel="Previous project"
-                nextLabel="Next project"
-              />
-            )}
-            {viewAllHref && (
-              <Link
-                href={viewAllHref}
-                className="inline-flex items-center gap-2 rounded-full border border-[#F4D9A0]/40 bg-[#3A2A1F] px-5 py-2.5 text-xs font-bold uppercase tracking-[0.16em] text-[#F4D9A0] transition-colors hover:border-[#C8792C] hover:bg-[#C8792C] hover:text-white"
-              >
-                {viewAllLabel}
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
-            )}
-          </div>
-        </div>
-      </div>
-
-      {/* Mobile Horizontal Scroll-Snap Carousel */}
-      <div className="md:hidden">
-        <div
-          ref={mobileTrackRef}
-          onScroll={() => {
-            const track = mobileTrackRef.current;
-            if (!track) return;
-            const center = track.scrollLeft + track.clientWidth / 2;
-            let closest = 0;
-            let minDist = Infinity;
-            Array.from(track.children).forEach((child, idx) => {
-              const el = child as HTMLElement;
-              const elCenter = el.offsetLeft + el.offsetWidth / 2;
-              const dist = Math.abs(center - elCenter);
-              if (dist < minDist) {
-                minDist = dist;
-                closest = idx;
-              }
-            });
-            if (closest !== activeIndex) setRawIndex(closest);
-          }}
-          className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-4 px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-        >
-          {items.map((item, idx) => (
-            <div
+          return (
+            <motion.div
               key={item.id}
-              className="w-[84vw] max-w-[350px] shrink-0 snap-center min-h-[370px]"
+              animate={{ x, scale, opacity, zIndex }}
+              transition={
+                prefersReducedMotion
+                  ? { duration: 0 }
+                  : { ...SPRING_TACTILE, opacity: { duration: 0.3 } }
+              }
+              style={{
+                zIndex,
+                pointerEvents: opacity === 0 ? "none" : "auto",
+              }}
+              className={`absolute h-[92%] ${cardWidth}`}
             >
-              {renderCard(item, idx === activeIndex, idx)}
-            </div>
-          ))}
-        </div>
+              {renderCard(item, isActive, index)}
+            </motion.div>
+          );
+        })}
+      </motion.div>
 
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
-          <SliderProgress
-            items={progressItems}
-            activeIndex={activeIndex}
-            onSelect={(idx) => {
-              goTo(idx);
-              scrollMobileTo(idx);
-            }}
-          />
+      {/* Controls + Pagination + Optional View All Link */}
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
+        <SliderProgress
+          items={progressItems}
+          activeIndex={activeIndex}
+          onSelect={goTo}
+          announcement={`Project ${activeIndex + 1} of ${total}: ${
+            items[activeIndex].title
+          }`}
+        />
+
+        <div className="flex flex-wrap items-center gap-4">
           {total > 1 && (
             <SliderControls
-              onPrev={() => {
-                const prev = (activeIndex - 1 + total) % total;
-                goTo(prev);
-                scrollMobileTo(prev);
-              }}
-              onNext={() => {
-                const next = (activeIndex + 1) % total;
-                goTo(next);
-                scrollMobileTo(next);
-              }}
+              onPrev={handlePrev}
+              onNext={handleNext}
               prevLabel="Previous project"
               nextLabel="Next project"
             />
           )}
-        </div>
-
-        {viewAllHref && (
-          <div className="mt-5">
+          {viewAllHref && (
             <Link
               href={viewAllHref}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#F4D9A0]/40 bg-[#3A2A1F] px-5 py-3 text-xs font-bold uppercase tracking-[0.16em] text-[#F4D9A0]"
+              className="inline-flex items-center gap-2 rounded-full border border-[#F4D9A0]/40 bg-[#3A2A1F] px-5 py-2.5 text-xs font-bold uppercase tracking-[0.16em] text-[#F4D9A0] transition-colors hover:border-[#C8792C] hover:bg-[#C8792C] hover:text-white"
             >
               {viewAllLabel}
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
-          </div>
-        )}
+          )}
+        </div>
       </div>
     </div>
   );

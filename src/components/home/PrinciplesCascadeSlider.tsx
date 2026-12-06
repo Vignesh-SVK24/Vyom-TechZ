@@ -8,6 +8,7 @@ import { SliderControls } from "@/components/ui/SliderControls";
 import { SliderProgress } from "@/components/ui/SliderProgress";
 import { PrincipleCascadeCard } from "@/components/home/PrincipleCascadeCard";
 import { MOTION_EASE } from "@/lib/motion";
+import { useIsMobile } from "@/lib/useIsMobile";
 
 const TOTAL = CASCADE_PRINCIPLES.length;
 
@@ -26,10 +27,10 @@ export function PrinciplesCascadeSlider() {
   const [isHovered, setIsHovered] = useState(false);
 
   const sectionRef = useRef<HTMLElement>(null);
-  const mobileTrackRef = useRef<HTMLDivElement>(null);
   const resumeTimerRef = useRef<number | null>(null);
   const isInView = useInView(sectionRef, { amount: 0.05 });
   const prefersReducedMotion = useReducedMotion() ?? false;
+  const isMobile = useIsMobile();
 
   const scheduleAutoResume = useCallback(() => {
     if (resumeTimerRef.current !== null) {
@@ -71,7 +72,7 @@ export function PrinciplesCascadeSlider() {
     [activeIndex, goTo]
   );
 
-  // Automatic cascading progression every 2500ms when visible, unhovered, and not paused
+  // Automatic cascading progression every 2500ms across all screen sizes
   useEffect(() => {
     if (
       !isAutoplay ||
@@ -98,37 +99,13 @@ export function PrinciplesCascadeSlider() {
     prefersReducedMotion,
   ]);
 
-  const scrollMobileTo = useCallback(
-    (index: number) => {
-      const track = mobileTrackRef.current;
-      if (!track) return;
-      const child = track.children[index] as HTMLElement | undefined;
-      if (child) {
-        const targetLeft =
-          child.offsetLeft - (track.clientWidth - child.offsetWidth) / 2;
-        track.scrollTo({
-          left: Math.max(0, targetLeft),
-          behavior: prefersReducedMotion ? "auto" : "smooth",
-        });
-      }
-    },
-    [prefersReducedMotion]
-  );
-
-  // Keep mobile horizontal slideshow synced when activeIndex advances automatically
-  useEffect(() => {
-    const track = mobileTrackRef.current;
-    if (!track || track.offsetParent === null) return;
-    scrollMobileTo(activeIndex);
-  }, [activeIndex, scrollMobileTo]);
-
   const handleDragEnd = (
     _: MouseEvent | TouchEvent | PointerEvent,
     info: PanInfo
   ) => {
-    if (info.offset.x < -50 || info.velocity.x < -300) {
+    if (info.offset.x < -45 || info.velocity.x < -280) {
       handleNext(true);
-    } else if (info.offset.x > 50 || info.velocity.x > 300) {
+    } else if (info.offset.x > 45 || info.velocity.x > 280) {
       handlePrev(true);
     }
   };
@@ -168,7 +145,7 @@ export function PrinciplesCascadeSlider() {
       className="section-principles relative overflow-hidden border-t border-[var(--sec-border)] px-4 py-20 sm:px-6 lg:px-8 focus:outline-none"
     >
       <div className="relative mx-auto max-w-7xl">
-        {/* Header + Controls */}
+        {/* Header + Controls (visible on all screen sizes) */}
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <AnimatedSectionHeading
             label="OUR PRINCIPLES"
@@ -177,7 +154,7 @@ export function PrinciplesCascadeSlider() {
             headingId="principles-cascade-heading"
           />
 
-          <div className="hidden md:flex items-center gap-4">
+          <div className="flex items-center gap-4">
             <SliderControls
               onPrev={() => handlePrev(true)}
               onNext={() => handleNext(true)}
@@ -191,32 +168,32 @@ export function PrinciplesCascadeSlider() {
           </div>
         </div>
 
-        {/* DESKTOP & TABLET CASCADING STACK */}
+        {/* RESPONSIVE CASCADING STACK (Mobile, Tablet & Desktop) */}
         <div
           onMouseEnter={() => setIsHovered(true)}
           onMouseLeave={() => setIsHovered(false)}
           style={{ perspective: 1200 }}
-          className="relative mt-14 hidden md:block"
+          className="relative mt-10 md:mt-14"
         >
           <motion.div
             drag="x"
             dragConstraints={{ left: 0, right: 0 }}
-            dragElastic={0.12}
+            dragElastic={0.14}
             onDragEnd={handleDragEnd}
-            className="relative mx-auto flex h-[380px] w-full max-w-5xl cursor-grab active:cursor-grabbing items-center justify-center lg:h-[400px]"
+            className="relative mx-auto flex h-[350px] w-full max-w-5xl cursor-grab active:cursor-grabbing items-center justify-center md:h-[380px] lg:h-[400px]"
           >
             {CASCADE_PRINCIPLES.map((principle, index) => {
               const offset = getWrappedOffset(index, activeIndex);
               const absOffset = Math.abs(offset);
               const isActive = offset === 0;
 
-              const x = offset * 170;
-              const y = absOffset * 16;
+              const x = offset * (isMobile ? 42 : 170);
+              const y = absOffset * (isMobile ? 12 : 16);
               const scale =
                 absOffset === 0 ? 1 : absOffset === 1 ? 0.88 : 0.76;
               const opacity =
                 absOffset === 0 ? 1 : absOffset === 1 ? 0.68 : 0.32;
-              const rotateY = offset * -5;
+              const rotateY = offset * (isMobile ? -3 : -5);
               const zIndex = 40 - absOffset * 10;
 
               return (
@@ -236,7 +213,7 @@ export function PrinciplesCascadeSlider() {
                       : { duration: 0.78, ease: MOTION_EASE }
                   }
                   style={{ zIndex }}
-                  className="absolute h-[340px] w-[460px] lg:h-[360px] lg:w-[540px]"
+                  className="absolute h-[320px] w-[82vw] max-w-[330px] sm:max-w-[420px] md:h-[340px] md:w-[460px] md:max-w-none lg:h-[360px] lg:w-[540px]"
                 >
                   <PrincipleCascadeCard
                     principle={principle}
@@ -281,75 +258,6 @@ export function PrinciplesCascadeSlider() {
               announcement={`Principle ${activeIndex + 1} of ${TOTAL}: ${
                 CASCADE_PRINCIPLES[activeIndex].title
               }`}
-            />
-          </div>
-        </div>
-
-        {/* MOBILE COMPACT HORIZONTAL SWIPE STACK */}
-        <div className="mt-8 md:hidden">
-          <div
-            ref={mobileTrackRef}
-            onScroll={() => {
-              const track = mobileTrackRef.current;
-              if (!track) return;
-              const center = track.scrollLeft + track.clientWidth / 2;
-              let closest = 0;
-              let minDist = Infinity;
-              Array.from(track.children).forEach((child, idx) => {
-                const el = child as HTMLElement;
-                const elCenter = el.offsetLeft + el.offsetWidth / 2;
-                const dist = Math.abs(center - elCenter);
-                if (dist < minDist) {
-                  minDist = dist;
-                  closest = idx;
-                }
-              });
-              if (closest !== activeIndex) setActiveIndex(closest);
-            }}
-            className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-4 px-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-          >
-            {CASCADE_PRINCIPLES.map((principle, index) => (
-              <div
-                key={principle.id}
-                className="w-[86vw] max-w-[360px] shrink-0 snap-center min-h-[330px]"
-              >
-                <PrincipleCascadeCard
-                  principle={principle}
-                  isActive={index === activeIndex}
-                  onSelect={() => {
-                    setActiveIndex(index);
-                    scrollMobileTo(index);
-                  }}
-                  reducedMotion={prefersReducedMotion}
-                />
-              </div>
-            ))}
-          </div>
-
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
-            <SliderProgress
-              items={progressItems}
-              activeIndex={activeIndex}
-              onSelect={(idx) => {
-                setActiveIndex(idx);
-                scrollMobileTo(idx);
-              }}
-            />
-            <SliderControls
-              onPrev={() => {
-                const prev = (activeIndex - 1 + TOTAL) % TOTAL;
-                setActiveIndex(prev);
-                scrollMobileTo(prev);
-              }}
-              onNext={() => {
-                const next = (activeIndex + 1) % TOTAL;
-                setActiveIndex(next);
-                scrollMobileTo(next);
-              }}
-              isPlaying={isAutoplay && !userPaused}
-              onTogglePlay={togglePlay}
-              prevLabel="Previous principle"
-              nextLabel="Next principle"
             />
           </div>
         </div>
