@@ -4,6 +4,7 @@ import React, { useRef } from "react";
 import Image from "next/image";
 import { motion, useMotionValue, useSpring, useTransform } from "motion/react";
 import { SITE_CONFIG } from "@/data/site";
+import vyomEmblemImg from "../../../public/images/vyom-emblem.jpg";
 
 export function ParallaxTicket() {
   const cardRef = useRef<HTMLDivElement>(null);
@@ -68,7 +69,7 @@ export function ParallaxTicket() {
           </div>
           <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-xl border border-[#F4D9A0]/45 bg-[#F8F3EA] shadow-sm">
             <Image
-              src="/images/vyom-emblem.jpg"
+              src={vyomEmblemImg}
               alt="VYOM TECHNOLOGIEZ emblem"
               fill
               sizes="44px"

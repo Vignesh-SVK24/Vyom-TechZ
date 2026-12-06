@@ -9,10 +9,7 @@ const nextConfig: NextConfig = {
         basePath: "/Vyom-TechZ",
         trailingSlash: true,
       }
-    : {
-        cacheComponents: true,
-        partialPrefetching: true,
-      }),
+    : {}),
   images: {
     unoptimized: true,
   },

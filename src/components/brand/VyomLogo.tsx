@@ -1,5 +1,6 @@
 import React from "react";
 import Image from "next/image";
+import vyomLogoImg from "../../../public/images/vyom-logo.jpg";
 
 interface VyomLogoProps {
   compact?: boolean;
@@ -11,7 +12,7 @@ export function VyomLogo({ compact = false, className = "" }: VyomLogoProps) {
     <div className={`inline-flex items-center gap-3 select-none ${className}`}>
       <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-xl border border-[#F4D9A0]/45 bg-[#F8F3EA] shadow-[0_6px_18px_rgba(200,121,44,0.28)]">
         <Image
-          src="/images/vyom-logo.jpg"
+          src={vyomLogoImg}
           alt="VYOM TECHNOLOGIEZ logo"
           fill
           sizes="40px"
