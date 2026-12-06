@@ -142,6 +142,15 @@ export function CareersContent() {
         method: "POST",
         body: payload,
       });
+
+      if (res.status === 404 || res.status === 405) {
+        setStatus("unconfigured");
+        setStatusMessage(
+          "Static hosting mode: please send your profile and resume directly via your email client below."
+        );
+        return;
+      }
+
       const data = await res.json();
 
       if (res.ok && data.delivered) {

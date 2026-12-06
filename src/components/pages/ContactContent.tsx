@@ -113,6 +113,15 @@ export function ContactContent() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(form),
       });
+
+      if (res.status === 404 || res.status === 405) {
+        setStatus("unconfigured");
+        setStatusMessage(
+          "Static hosting mode: please send your inquiry directly via your email client below."
+        );
+        return;
+      }
+
       const data = await res.json();
 
       if (res.ok && data.delivered) {
