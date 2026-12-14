@@ -4,7 +4,6 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { motion, useInView, useReducedMotion, type PanInfo } from "motion/react";
 import { SERVICES, type ServiceItem } from "@/data/services";
 import { AnimatedSectionHeading } from "@/components/ui/AnimatedSectionHeading";
-import { SliderControls } from "@/components/ui/SliderControls";
 import { SliderProgress } from "@/components/ui/SliderProgress";
 import { ServiceRadialCard } from "@/components/home/ServiceRadialCard";
 import { ServiceDetailPanel } from "@/components/home/ServiceDetailPanel";
@@ -23,26 +22,47 @@ function getWrappedOffset(index: number, activeIndex: number): number {
 
 export function ServicesRadialSlider() {
   const [activeIndex, setActiveIndex] = useState(0);
-  const [isAutoplay, setIsAutoplay] = useState(true);
-  const [userPaused, setUserPaused] = useState(false);
+  const [isInteracting, setIsInteracting] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
   const [selectedService, setSelectedService] = useState<ServiceItem | null>(
     null
   );
 
   const sectionRef = useRef<HTMLElement>(null);
+  const resumeTimerRef = useRef<number | null>(null);
   const isInView = useInView(sectionRef, { amount: 0.15 });
   const prefersReducedMotion = useReducedMotion();
   const isMobile = useIsMobile();
 
-  const goTo = useCallback((nextIndex: number, fromUser = true) => {
-    const normalized = ((nextIndex % TOTAL) + TOTAL) % TOTAL;
-    setActiveIndex(normalized);
-    if (fromUser) {
-      setIsAutoplay(false);
-      setUserPaused(true);
+  const scheduleAutoResume = useCallback(() => {
+    if (resumeTimerRef.current !== null) {
+      window.clearTimeout(resumeTimerRef.current);
     }
+    setIsInteracting(true);
+    resumeTimerRef.current = window.setTimeout(() => {
+      setIsInteracting(false);
+      resumeTimerRef.current = null;
+    }, 3500);
   }, []);
+
+  useEffect(() => {
+    return () => {
+      if (resumeTimerRef.current !== null) {
+        window.clearTimeout(resumeTimerRef.current);
+      }
+    };
+  }, []);
+
+  const goTo = useCallback(
+    (nextIndex: number, fromUser = true) => {
+      const normalized = ((nextIndex % TOTAL) + TOTAL) % TOTAL;
+      setActiveIndex(normalized);
+      if (fromUser) {
+        scheduleAutoResume();
+      }
+    },
+    [scheduleAutoResume]
+  );
 
   const handleNext = useCallback(
     (fromUser = true) => goTo(activeIndex + 1, fromUser),
@@ -54,12 +74,11 @@ export function ServicesRadialSlider() {
     [activeIndex, goTo]
   );
 
-  // Viewport-aware autoplay across mobile, tablet, and desktop
+  // Default slideshow across mobile, tablet, and desktop
   useEffect(() => {
     if (
-      !isAutoplay ||
-      userPaused ||
       isHovered ||
+      isInteracting ||
       !isInView ||
       prefersReducedMotion ||
       selectedService !== null
@@ -69,13 +88,12 @@ export function ServicesRadialSlider() {
 
     const timer = window.setInterval(() => {
       setActiveIndex((prev) => (prev + 1) % TOTAL);
-    }, 5500);
+    }, 4500);
 
     return () => window.clearInterval(timer);
   }, [
-    isAutoplay,
-    userPaused,
     isHovered,
+    isInteracting,
     isInView,
     prefersReducedMotion,
     selectedService,
@@ -110,16 +128,6 @@ export function ServicesRadialSlider() {
     }
   };
 
-  const togglePlay = () => {
-    if (isAutoplay) {
-      setIsAutoplay(false);
-      setUserPaused(true);
-    } else {
-      setUserPaused(false);
-      setIsAutoplay(true);
-    }
-  };
-
   const progressItems = SERVICES.map((s) => ({
     id: s.id,
     label: s.title,
@@ -135,7 +143,7 @@ export function ServicesRadialSlider() {
       className="section-services relative overflow-hidden border-t border-[var(--sec-border)] px-4 py-20 sm:px-6 lg:px-8 focus:outline-none focus-visible:outline-none"
     >
       <div className="mx-auto max-w-7xl">
-        {/* Header + Controls (visible on all screen sizes) */}
+        {/* Header */}
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <AnimatedSectionHeading
             label="OUR SERVICES"
@@ -143,19 +151,6 @@ export function ServicesRadialSlider() {
             description="From powerful digital experiences to intelligent solutions, we transform ideas into technology that moves businesses forward."
             headingId="services-radial-heading"
           />
-
-          <div className="flex items-center gap-4">
-            <SliderControls
-              onPrev={() => handlePrev(true)}
-              onNext={() => handleNext(true)}
-              isPlaying={isAutoplay && !userPaused}
-              onTogglePlay={togglePlay}
-              prevLabel="Previous service"
-              nextLabel="Next service"
-              playLabel="Play service dial"
-              pauseLabel="Pause service dial"
-            />
-          </div>
         </div>
 
         {/* RESPONSIVE RADIAL DIAL (Mobile, Tablet & Desktop) */}

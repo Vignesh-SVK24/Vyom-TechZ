@@ -4,7 +4,6 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { motion, useInView, useReducedMotion, type PanInfo } from "motion/react";
 import { ArrowRight, Code2, ExternalLink, Layers } from "lucide-react";
-import { SliderControls } from "@/components/ui/SliderControls";
 import { SliderProgress } from "@/components/ui/SliderProgress";
 import { SPRING_TACTILE } from "@/lib/motion";
 import { useIsMobile } from "@/lib/useIsMobile";
@@ -53,11 +52,11 @@ export function LiquidGlassCarousel({
   viewAllLabel = "View All Projects",
 }: LiquidGlassCarouselProps) {
   const [rawIndex, setRawIndex] = useState(0);
-  const [isAutoplay, setIsAutoplay] = useState(true);
-  const [userPaused, setUserPaused] = useState(false);
+  const [isInteracting, setIsInteracting] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
 
   const containerRef = useRef<HTMLDivElement>(null);
+  const resumeTimerRef = useRef<number | null>(null);
   const isInView = useInView(containerRef, { amount: 0.15 });
   const prefersReducedMotion = useReducedMotion();
   const isMobile = useIsMobile();
@@ -65,16 +64,34 @@ export function LiquidGlassCarousel({
   const total = items.length;
   const activeIndex = total > 0 ? ((rawIndex % total) + total) % total : 0;
 
+  const scheduleAutoResume = useCallback(() => {
+    if (resumeTimerRef.current !== null) {
+      window.clearTimeout(resumeTimerRef.current);
+    }
+    setIsInteracting(true);
+    resumeTimerRef.current = window.setTimeout(() => {
+      setIsInteracting(false);
+      resumeTimerRef.current = null;
+    }, 3500);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (resumeTimerRef.current !== null) {
+        window.clearTimeout(resumeTimerRef.current);
+      }
+    };
+  }, []);
+
   const goTo = useCallback(
     (next: number, fromUser = true) => {
       if (total === 0) return;
       setRawIndex(((next % total) + total) % total);
       if (fromUser) {
-        setIsAutoplay(false);
-        setUserPaused(true);
+        scheduleAutoResume();
       }
     },
-    [total]
+    [total, scheduleAutoResume]
   );
 
   const handlePrev = useCallback(
@@ -86,14 +103,12 @@ export function LiquidGlassCarousel({
     [activeIndex, goTo]
   );
 
-  // Viewport-aware autoplay for inverted radial dial (matches Our Services)
+  // Default slideshow across all carousels
   useEffect(() => {
     if (
-      radialMode !== "inverted" ||
       total <= 1 ||
-      !isAutoplay ||
-      userPaused ||
       isHovered ||
+      isInteracting ||
       !isInView ||
       prefersReducedMotion
     ) {
@@ -102,18 +117,10 @@ export function LiquidGlassCarousel({
 
     const timer = window.setInterval(() => {
       setRawIndex((prev) => (prev + 1) % total);
-    }, 5500);
+    }, 4500);
 
     return () => window.clearInterval(timer);
-  }, [
-    radialMode,
-    total,
-    isAutoplay,
-    userPaused,
-    isHovered,
-    isInView,
-    prefersReducedMotion,
-  ]);
+  }, [total, isHovered, isInteracting, isInView, prefersReducedMotion]);
 
   const handleDragEnd = (
     _: MouseEvent | TouchEvent | PointerEvent,
@@ -145,16 +152,6 @@ export function LiquidGlassCarousel({
       e.preventDefault();
       if (e.deltaX > 0) handleNext(true);
       else handlePrev(true);
-    }
-  };
-
-  const togglePlay = () => {
-    if (isAutoplay) {
-      setIsAutoplay(false);
-      setUserPaused(true);
-    } else {
-      setUserPaused(false);
-      setIsAutoplay(true);
     }
   };
 
@@ -417,20 +414,6 @@ export function LiquidGlassCarousel({
         />
 
         <div className="flex flex-wrap items-center gap-4">
-          {total > 1 && (
-            <SliderControls
-              onPrev={() => handlePrev(true)}
-              onNext={() => handleNext(true)}
-              isPlaying={
-                isInvertedRadial ? isAutoplay && !userPaused : undefined
-              }
-              onTogglePlay={isInvertedRadial ? togglePlay : undefined}
-              prevLabel="Previous project"
-              nextLabel="Next project"
-              playLabel="Play project dial"
-              pauseLabel="Pause project dial"
-            />
-          )}
           {viewAllHref && (
             <Link
               href={viewAllHref}

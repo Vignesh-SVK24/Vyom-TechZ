@@ -4,7 +4,6 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { motion, useInView, useReducedMotion, type PanInfo } from "motion/react";
 import { CASCADE_PRINCIPLES } from "@/data/principles";
 import { AnimatedSectionHeading } from "@/components/ui/AnimatedSectionHeading";
-import { SliderControls } from "@/components/ui/SliderControls";
 import { SliderProgress } from "@/components/ui/SliderProgress";
 import { PrincipleCascadeCard } from "@/components/home/PrincipleCascadeCard";
 import { MOTION_EASE } from "@/lib/motion";
@@ -21,8 +20,6 @@ function getWrappedOffset(index: number, activeIndex: number): number {
 
 export function PrinciplesCascadeSlider() {
   const [activeIndex, setActiveIndex] = useState(0);
-  const [isAutoplay, setIsAutoplay] = useState(true);
-  const [userPaused, setUserPaused] = useState(false);
   const [isInteracting, setIsInteracting] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
 
@@ -75,8 +72,6 @@ export function PrinciplesCascadeSlider() {
   // Automatic cascading progression every 2500ms across all screen sizes
   useEffect(() => {
     if (
-      !isAutoplay ||
-      userPaused ||
       isHovered ||
       isInteracting ||
       !isInView ||
@@ -91,8 +86,6 @@ export function PrinciplesCascadeSlider() {
 
     return () => window.clearInterval(timer);
   }, [
-    isAutoplay,
-    userPaused,
     isHovered,
     isInteracting,
     isInView,
@@ -120,16 +113,6 @@ export function PrinciplesCascadeSlider() {
     }
   };
 
-  const togglePlay = () => {
-    if (isAutoplay) {
-      setIsAutoplay(false);
-      setUserPaused(true);
-    } else {
-      setUserPaused(false);
-      setIsAutoplay(true);
-    }
-  };
-
   const progressItems = CASCADE_PRINCIPLES.map((p) => ({
     id: p.id,
     label: p.title,
@@ -145,7 +128,7 @@ export function PrinciplesCascadeSlider() {
       className="section-principles relative overflow-hidden border-t border-[var(--sec-border)] px-4 py-20 sm:px-6 lg:px-8 focus:outline-none focus-visible:outline-none"
     >
       <div className="relative mx-auto max-w-7xl">
-        {/* Header + Controls (visible on all screen sizes) */}
+        {/* Header */}
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <AnimatedSectionHeading
             label="OUR PRINCIPLES"
@@ -153,19 +136,6 @@ export function PrinciplesCascadeSlider() {
             description="Great technology begins with the right principles. They shape how we think, create, collaborate, and deliver meaningful solutions."
             headingId="principles-cascade-heading"
           />
-
-          <div className="flex items-center gap-4">
-            <SliderControls
-              onPrev={() => handlePrev(true)}
-              onNext={() => handleNext(true)}
-              isPlaying={isAutoplay && !userPaused}
-              onTogglePlay={togglePlay}
-              prevLabel="Previous principle"
-              nextLabel="Next principle"
-              playLabel="Play principle cascade"
-              pauseLabel="Pause principle cascade"
-            />
-          </div>
         </div>
 
         {/* RESPONSIVE CASCADING STACK (Mobile, Tablet & Desktop) */}
@@ -232,9 +202,7 @@ export function PrinciplesCascadeSlider() {
               aria-hidden="true"
               className="h-0.5 w-48 overflow-hidden rounded-full bg-[var(--border-glass)]"
             >
-              {isAutoplay &&
-              !userPaused &&
-              !isHovered &&
+              {!isHovered &&
               !isInteracting &&
               isInView &&
               !prefersReducedMotion ? (
