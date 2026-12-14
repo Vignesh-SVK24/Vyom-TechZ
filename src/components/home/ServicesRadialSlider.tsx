@@ -132,7 +132,7 @@ export function ServicesRadialSlider() {
       aria-label="Our Services Radial Slider"
       onKeyDown={handleKeyDown}
       tabIndex={0}
-      className="section-services relative overflow-hidden border-t border-[var(--sec-border)] px-4 py-20 sm:px-6 lg:px-8 focus:outline-none"
+      className="section-services relative overflow-hidden border-t border-[var(--sec-border)] px-4 py-20 sm:px-6 lg:px-8 focus:outline-none focus-visible:outline-none"
     >
       <div className="mx-auto max-w-7xl">
         {/* Header + Controls (visible on all screen sizes) */}

@@ -142,7 +142,7 @@ export function PrinciplesCascadeSlider() {
       aria-label="Our Principles Cascading Slider"
       onKeyDown={handleKeyDown}
       tabIndex={0}
-      className="section-principles relative overflow-hidden border-t border-[var(--sec-border)] px-4 py-20 sm:px-6 lg:px-8 focus:outline-none"
+      className="section-principles relative overflow-hidden border-t border-[var(--sec-border)] px-4 py-20 sm:px-6 lg:px-8 focus:outline-none focus-visible:outline-none"
     >
       <div className="relative mx-auto max-w-7xl">
         {/* Header + Controls (visible on all screen sizes) */}

@@ -334,9 +334,11 @@ body {
   animation: vyom-shimmer 1.6s infinite;
 }
 
-:focus-visible {
-  outline: 2px solid #c8792c;
-  outline-offset: 3px;
+@layer base {
+  :focus-visible {
+    outline: 2px solid #c8792c;
+    outline-offset: 3px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

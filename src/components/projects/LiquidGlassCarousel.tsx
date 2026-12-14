@@ -305,7 +305,7 @@ export function LiquidGlassCarousel({
       onMouseLeave={() => setIsHovered(false)}
       onWheel={handleWheel}
       tabIndex={0}
-      className="focus:outline-none"
+      className="focus:outline-none focus-visible:outline-none"
     >
       {/* Unified Layered Liquid Glass Carousel (Mobile, Tablet & Desktop) */}
       <div className="relative">
