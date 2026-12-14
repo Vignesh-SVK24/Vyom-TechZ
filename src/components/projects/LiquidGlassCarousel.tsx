@@ -163,7 +163,7 @@ export function LiquidGlassCarousel({
   const isExpanded = variant === "expanded";
   const isInvertedRadial = radialMode === "inverted";
   const stageHeight = isInvertedRadial
-    ? "h-[380px] md:h-[420px] lg:h-[450px]"
+    ? "h-[410px] md:h-[470px] lg:h-[510px]"
     : isExpanded
     ? "h-[410px] md:h-[450px] lg:h-[490px]"
     : "h-[370px] md:h-[400px] lg:h-[430px]";
@@ -312,14 +312,14 @@ export function LiquidGlassCarousel({
         {isInvertedRadial && (
           <svg
             aria-hidden="true"
-            viewBox="0 0 1000 180"
+            viewBox="0 0 1000 220"
             fill="none"
-            className="pointer-events-none absolute bottom-2 left-1/2 hidden w-[92%] max-w-5xl -translate-x-1/2 opacity-45 md:block"
+            className="pointer-events-none absolute bottom-2 left-1/2 hidden w-[92%] max-w-5xl -translate-x-1/2 opacity-50 md:block"
           >
             <path
-              d="M 40 20 Q 500 200 960 20"
+              d="M 40 15 Q 500 245 960 15"
               stroke="#F4D9A0"
-              strokeWidth="1"
+              strokeWidth="1.25"
               strokeDasharray="6 6"
             />
           </svg>
@@ -356,22 +356,22 @@ export function LiquidGlassCarousel({
             let rotateY = 0;
 
             if (isInvertedRadial) {
-              // Symmetrical, refined inverted radial arc (∪) opposite to Our Services (∩)
+              // Deep symmetrical inverted radial arc (∪) opposite to Our Services (∩)
               if (absOffset >= 2) {
                 x = 0;
-                y = -32;
-                scale = 0.72;
+                y = -60;
+                scale = 0.7;
                 opacity = 0;
                 rotate = 0;
                 rotateY = 0;
               } else {
-                const sideX = isMobile ? 165 : 325;
+                const sideX = isMobile ? 170 : 350;
                 x = offset * sideX;
-                y = absOffset === 0 ? (isMobile ? 12 : 20) : isMobile ? -14 : -26;
-                scale = absOffset === 0 ? 1 : isMobile ? 0.78 : 0.85;
-                opacity = absOffset === 0 ? 1 : isMobile ? 0.65 : 0.76;
-                rotate = -offset * (isMobile ? 4 : 5.5);
-                rotateY = offset * (isMobile ? 5 : 8);
+                y = absOffset === 0 ? (isMobile ? 36 : 56) : isMobile ? -28 : -54;
+                scale = absOffset === 0 ? 1 : isMobile ? 0.78 : 0.84;
+                opacity = absOffset === 0 ? 1 : isMobile ? 0.68 : 0.8;
+                rotate = -offset * (isMobile ? 11 : 15);
+                rotateY = offset * (isMobile ? 7 : 11);
               }
             }
 
