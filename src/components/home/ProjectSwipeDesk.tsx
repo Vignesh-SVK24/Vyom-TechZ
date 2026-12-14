@@ -64,6 +64,7 @@ export function ProjectSwipeDesk() {
         <LiquidGlassCarousel
           items={HOME_PROJECT_SLIDES}
           variant="compact"
+          radialMode="inverted"
           viewAllHref="/projects"
           viewAllLabel="View All Projects"
         />

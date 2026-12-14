@@ -24,6 +24,7 @@ export interface LiquidGlassSlide {
 interface LiquidGlassCarouselProps {
   items: LiquidGlassSlide[];
   variant?: "compact" | "expanded";
+  radialMode?: "none" | "inverted";
   onInspect?: (item: LiquidGlassSlide) => void;
   viewAllHref?: string;
   viewAllLabel?: string;
@@ -46,6 +47,7 @@ function getWrappedOffset(index: number, activeIndex: number, total: number): nu
 export function LiquidGlassCarousel({
   items,
   variant = "compact",
+  radialMode = "none",
   onInspect,
   viewAllHref,
   viewAllLabel = "View All Projects",
@@ -92,12 +94,20 @@ export function LiquidGlassCarousel({
   if (total === 0) return null;
 
   const isExpanded = variant === "expanded";
-  const stageHeight = isExpanded
+  const isInvertedRadial = radialMode === "inverted";
+  const stageHeight = isInvertedRadial
+    ? "h-[410px] md:h-[470px] lg:h-[510px]"
+    : isExpanded
     ? "h-[410px] md:h-[450px] lg:h-[490px]"
     : "h-[370px] md:h-[400px] lg:h-[430px]";
-  const cardWidth = isExpanded
+  const cardWidth = isInvertedRadial
+    ? "w-[260px] sm:w-[285px] md:w-[310px] lg:w-[350px]"
+    : isExpanded
     ? "w-[82vw] max-w-[340px] md:max-w-none md:w-[480px] lg:w-[600px]"
     : "w-[80vw] max-w-[330px] md:max-w-none md:w-[400px] lg:w-[490px]";
+  const cardHeight = isInvertedRadial
+    ? "h-[330px] md:h-[360px] lg:h-[380px]"
+    : "h-[92%]";
   const stepX = isMobile ? 215 : isExpanded ? 380 : 320;
 
   const progressItems = items.map((item) => ({
@@ -227,54 +237,105 @@ export function LiquidGlassCarousel({
       className="focus:outline-none"
     >
       {/* Unified Layered Liquid Glass Carousel (Mobile, Tablet & Desktop) */}
-      <motion.div
-        drag={total > 1 ? "x" : false}
-        dragConstraints={{ left: 0, right: 0 }}
-        dragElastic={0.14}
-        onDragEnd={handleDragEnd}
-        className={`relative mx-auto flex ${stageHeight} w-full max-w-6xl cursor-grab active:cursor-grabbing items-center justify-center overflow-hidden`}
-      >
-        {items.map((item, index) => {
-          const offset = getWrappedOffset(index, activeIndex, total);
-          const absOffset = Math.abs(offset);
-          const isActive = offset === 0;
+      <div className="relative">
+        {isInvertedRadial && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute bottom-10 left-1/2 h-[420px] w-[420px] -translate-x-1/2 rounded-full border border-dashed border-[#F4D9A0]/20 opacity-65 md:h-[700px] md:w-[700px] lg:h-[820px] lg:w-[820px]"
+          >
+            <div className="absolute inset-6 rounded-full border border-[#F4D9A0]/15 md:inset-8" />
+          </div>
+        )}
 
-          const x = offset * stepX;
-          const scale =
-            absOffset === 0 ? 1 : absOffset === 1 ? 0.86 : 0.72;
-          const opacity = isMobile
-            ? absOffset === 0
+        <motion.div
+          drag={total > 1 ? "x" : false}
+          dragConstraints={{ left: 0, right: 0 }}
+          dragElastic={0.14}
+          onDragEnd={handleDragEnd}
+          style={isInvertedRadial ? { perspective: 1200 } : undefined}
+          className={`relative mx-auto flex ${stageHeight} w-full max-w-6xl cursor-grab active:cursor-grabbing items-center justify-center overflow-hidden`}
+        >
+          {items.map((item, index) => {
+            const offset = getWrappedOffset(index, activeIndex, total);
+            const absOffset = Math.abs(offset);
+            const isActive = offset === 0;
+
+            let x = offset * stepX;
+            let y = 0;
+            let scale = absOffset === 0 ? 1 : absOffset === 1 ? 0.86 : 0.72;
+            let opacity = isMobile
+              ? absOffset === 0
+                ? 1
+                : absOffset === 1
+                ? 0.55
+                : 0
+              : absOffset === 0
               ? 1
               : absOffset === 1
-              ? 0.55
-              : 0
-            : absOffset === 0
-            ? 1
-            : absOffset === 1
-            ? 0.62
-            : 0.2;
-          const zIndex = 30 - absOffset * 10;
+              ? 0.62
+              : 0.2;
+            let rotate = 0;
+            let rotateY = 0;
 
-          return (
-            <motion.div
-              key={item.id}
-              animate={{ x, scale, opacity, zIndex }}
-              transition={
-                prefersReducedMotion
-                  ? { duration: 0 }
-                  : { ...SPRING_TACTILE, opacity: { duration: 0.3 } }
-              }
-              style={{
-                zIndex,
-                pointerEvents: opacity === 0 ? "none" : "auto",
-              }}
-              className={`absolute h-[92%] ${cardWidth}`}
-            >
-              {renderCard(item, isActive, index)}
-            </motion.div>
-          );
-        })}
-      </motion.div>
+            if (isInvertedRadial) {
+              const angleDeg = offset * (isMobile ? 26 : 30);
+              const angleRad = (angleDeg * Math.PI) / 180;
+              const radiusX = isMobile ? 165 : 365;
+              const radiusY = isMobile ? 165 : 275;
+              const baseOffset = isMobile ? 26 : 44;
+
+              x = Math.sin(angleRad) * radiusX;
+              y = -(1 - Math.cos(angleRad)) * radiusY + baseOffset;
+              scale = isMobile
+                ? absOffset === 0
+                  ? 1
+                  : absOffset === 1
+                  ? 0.78
+                  : 0.56
+                : absOffset === 0
+                ? 1
+                : absOffset === 1
+                ? 0.83
+                : 0.66;
+              opacity = isMobile
+                ? absOffset === 0
+                  ? 1
+                  : absOffset === 1
+                  ? 0.72
+                  : 0
+                : absOffset === 0
+                ? 1
+                : absOffset === 1
+                ? 0.82
+                : 0.42;
+              rotate = -offset * (isMobile ? 10 : 14);
+              rotateY = offset * (isMobile ? 6 : 10);
+            }
+
+            const zIndex = 30 - absOffset * 10;
+
+            return (
+              <motion.div
+                key={item.id}
+                animate={{ x, y, scale, opacity, rotate, rotateY, zIndex }}
+                transition={
+                  prefersReducedMotion
+                    ? { duration: 0 }
+                    : { ...SPRING_TACTILE, opacity: { duration: 0.3 } }
+                }
+                style={{
+                  zIndex,
+                  transformStyle: isInvertedRadial ? "preserve-3d" : undefined,
+                  pointerEvents: opacity === 0 ? "none" : "auto",
+                }}
+                className={`absolute ${cardHeight} ${cardWidth}`}
+              >
+                {renderCard(item, isActive, index)}
+              </motion.div>
+            );
+          })}
+        </motion.div>
+      </div>
 
       {/* Controls + Pagination + Optional View All Link */}
       <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
