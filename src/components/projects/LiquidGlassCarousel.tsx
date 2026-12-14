@@ -163,17 +163,17 @@ export function LiquidGlassCarousel({
   const isExpanded = variant === "expanded";
   const isInvertedRadial = radialMode === "inverted";
   const stageHeight = isInvertedRadial
-    ? "h-[400px] md:h-[500px] lg:h-[540px]"
+    ? "h-[380px] md:h-[420px] lg:h-[450px]"
     : isExpanded
     ? "h-[410px] md:h-[450px] lg:h-[490px]"
     : "h-[370px] md:h-[400px] lg:h-[430px]";
   const cardWidth = isInvertedRadial
-    ? "w-[260px] sm:w-[285px] md:w-[290px] lg:w-[330px]"
+    ? "w-[270px] sm:w-[300px] md:w-[330px] lg:w-[370px]"
     : isExpanded
     ? "w-[82vw] max-w-[340px] md:max-w-none md:w-[480px] lg:w-[600px]"
     : "w-[80vw] max-w-[330px] md:max-w-none md:w-[400px] lg:w-[490px]";
   const cardHeight = isInvertedRadial
-    ? "h-[310px] md:h-[340px] lg:h-[360px]"
+    ? "h-[320px] md:h-[345px] lg:h-[365px]"
     : "h-[92%]";
   const stepX = isMobile ? 215 : isExpanded ? 380 : 320;
 
@@ -310,12 +310,19 @@ export function LiquidGlassCarousel({
       {/* Unified Layered Liquid Glass Carousel (Mobile, Tablet & Desktop) */}
       <div className="relative">
         {isInvertedRadial && (
-          <div
+          <svg
             aria-hidden="true"
-            className="pointer-events-none absolute bottom-12 left-1/2 h-[420px] w-[420px] -translate-x-1/2 rounded-full border border-dashed border-[#F4D9A0]/20 opacity-65 md:bottom-10 md:h-[760px] md:w-[760px] lg:h-[900px] lg:w-[900px]"
+            viewBox="0 0 1000 180"
+            fill="none"
+            className="pointer-events-none absolute bottom-2 left-1/2 hidden w-[92%] max-w-5xl -translate-x-1/2 opacity-45 md:block"
           >
-            <div className="absolute inset-6 rounded-full border border-[#F4D9A0]/15 md:inset-8" />
-          </div>
+            <path
+              d="M 40 20 Q 500 200 960 20"
+              stroke="#F4D9A0"
+              strokeWidth="1"
+              strokeDasharray="6 6"
+            />
+          </svg>
         )}
 
         <motion.div
@@ -324,9 +331,7 @@ export function LiquidGlassCarousel({
           dragElastic={0.14}
           onDragEnd={handleDragEnd}
           style={isInvertedRadial ? { perspective: 1200 } : undefined}
-          className={`relative mx-auto flex ${stageHeight} w-full max-w-6xl cursor-grab active:cursor-grabbing items-center justify-center ${
-            isInvertedRadial ? "overflow-x-clip" : "overflow-hidden"
-          }`}
+          className={`relative mx-auto flex ${stageHeight} w-full max-w-6xl cursor-grab active:cursor-grabbing items-center justify-center overflow-hidden`}
         >
           {items.map((item, index) => {
             const offset = getWrappedOffset(index, activeIndex, total);
@@ -351,38 +356,23 @@ export function LiquidGlassCarousel({
             let rotateY = 0;
 
             if (isInvertedRadial) {
-              const angleDeg = offset * (isMobile ? 28 : 33);
-              const angleRad = (angleDeg * Math.PI) / 180;
-              const radiusX = isMobile ? 165 : 435;
-              const radiusY = isMobile ? 175 : 390;
-              const baseOffset = isMobile ? 28 : 78;
-
-              x = Math.sin(angleRad) * radiusX;
-              y = -(1 - Math.cos(angleRad)) * radiusY + baseOffset;
-              scale = isMobile
-                ? absOffset === 0
-                  ? 1
-                  : absOffset === 1
-                  ? 0.78
-                  : 0.56
-                : absOffset === 0
-                ? 1
-                : absOffset === 1
-                ? 0.83
-                : 0.66;
-              opacity = isMobile
-                ? absOffset === 0
-                  ? 1
-                  : absOffset === 1
-                  ? 0.74
-                  : 0
-                : absOffset === 0
-                ? 1
-                : absOffset === 1
-                ? 0.86
-                : 0.52;
-              rotate = -offset * (isMobile ? 10 : 14);
-              rotateY = offset * (isMobile ? 6 : 10);
+              // Symmetrical, refined inverted radial arc (∪) opposite to Our Services (∩)
+              if (absOffset >= 2) {
+                x = 0;
+                y = -32;
+                scale = 0.72;
+                opacity = 0;
+                rotate = 0;
+                rotateY = 0;
+              } else {
+                const sideX = isMobile ? 165 : 325;
+                x = offset * sideX;
+                y = absOffset === 0 ? (isMobile ? 12 : 20) : isMobile ? -14 : -26;
+                scale = absOffset === 0 ? 1 : isMobile ? 0.78 : 0.85;
+                opacity = absOffset === 0 ? 1 : isMobile ? 0.65 : 0.76;
+                rotate = -offset * (isMobile ? 4 : 5.5);
+                rotateY = offset * (isMobile ? 5 : 8);
+              }
             }
 
             const zIndex = 30 - absOffset * 10;
@@ -392,7 +382,7 @@ export function LiquidGlassCarousel({
                 key={item.id}
                 initial={
                   isInvertedRadial && !prefersReducedMotion
-                    ? { opacity: 0, y: -40, scale: 0.85 }
+                    ? { opacity: 0, y: -24, scale: 0.92 }
                     : false
                 }
                 animate={{ x, y, scale, opacity, rotate, rotateY, zIndex }}
