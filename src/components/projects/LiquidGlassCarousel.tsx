@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useCallback, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { motion, useReducedMotion, type PanInfo } from "motion/react";
+import { motion, useInView, useReducedMotion, type PanInfo } from "motion/react";
 import { ArrowRight, Code2, ExternalLink, Layers } from "lucide-react";
 import { SliderControls } from "@/components/ui/SliderControls";
 import { SliderProgress } from "@/components/ui/SliderProgress";
@@ -53,6 +53,12 @@ export function LiquidGlassCarousel({
   viewAllLabel = "View All Projects",
 }: LiquidGlassCarouselProps) {
   const [rawIndex, setRawIndex] = useState(0);
+  const [isAutoplay, setIsAutoplay] = useState(true);
+  const [userPaused, setUserPaused] = useState(false);
+  const [isHovered, setIsHovered] = useState(false);
+
+  const containerRef = useRef<HTMLDivElement>(null);
+  const isInView = useInView(containerRef, { amount: 0.15 });
   const prefersReducedMotion = useReducedMotion();
   const isMobile = useIsMobile();
 
@@ -60,34 +66,95 @@ export function LiquidGlassCarousel({
   const activeIndex = total > 0 ? ((rawIndex % total) + total) % total : 0;
 
   const goTo = useCallback(
-    (next: number) => {
+    (next: number, fromUser = true) => {
       if (total === 0) return;
       setRawIndex(((next % total) + total) % total);
+      if (fromUser) {
+        setIsAutoplay(false);
+        setUserPaused(true);
+      }
     },
     [total]
   );
 
-  const handlePrev = useCallback(() => goTo(activeIndex - 1), [activeIndex, goTo]);
-  const handleNext = useCallback(() => goTo(activeIndex + 1), [activeIndex, goTo]);
+  const handlePrev = useCallback(
+    (fromUser = true) => goTo(activeIndex - 1, fromUser),
+    [activeIndex, goTo]
+  );
+  const handleNext = useCallback(
+    (fromUser = true) => goTo(activeIndex + 1, fromUser),
+    [activeIndex, goTo]
+  );
+
+  // Viewport-aware autoplay for inverted radial dial (matches Our Services)
+  useEffect(() => {
+    if (
+      radialMode !== "inverted" ||
+      total <= 1 ||
+      !isAutoplay ||
+      userPaused ||
+      isHovered ||
+      !isInView ||
+      prefersReducedMotion
+    ) {
+      return;
+    }
+
+    const timer = window.setInterval(() => {
+      setRawIndex((prev) => (prev + 1) % total);
+    }, 5500);
+
+    return () => window.clearInterval(timer);
+  }, [
+    radialMode,
+    total,
+    isAutoplay,
+    userPaused,
+    isHovered,
+    isInView,
+    prefersReducedMotion,
+  ]);
 
   const handleDragEnd = (
     _: MouseEvent | TouchEvent | PointerEvent,
     info: PanInfo
   ) => {
     if (info.offset.x < -45 || info.velocity.x < -280) {
-      handleNext();
+      handleNext(true);
     } else if (info.offset.x > 45 || info.velocity.x > 280) {
-      handlePrev();
+      handlePrev(true);
     }
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "ArrowRight") {
       e.preventDefault();
-      handleNext();
+      handleNext(true);
     } else if (e.key === "ArrowLeft") {
       e.preventDefault();
-      handlePrev();
+      handlePrev(true);
+    }
+  };
+
+  const handleWheel = (e: React.WheelEvent) => {
+    if (
+      radialMode === "inverted" &&
+      Math.abs(e.deltaX) > Math.abs(e.deltaY) &&
+      Math.abs(e.deltaX) > 22
+    ) {
+      e.preventDefault();
+      if (e.deltaX > 0) handleNext(true);
+      else handlePrev(true);
+    }
+  };
+
+  const togglePlay = () => {
+    if (isAutoplay) {
+      setIsAutoplay(false);
+      setUserPaused(true);
+    } else {
+      setUserPaused(false);
+      setIsAutoplay(true);
     }
   };
 
@@ -96,17 +163,17 @@ export function LiquidGlassCarousel({
   const isExpanded = variant === "expanded";
   const isInvertedRadial = radialMode === "inverted";
   const stageHeight = isInvertedRadial
-    ? "h-[430px] md:h-[500px] lg:h-[540px]"
+    ? "h-[400px] md:h-[500px] lg:h-[540px]"
     : isExpanded
     ? "h-[410px] md:h-[450px] lg:h-[490px]"
     : "h-[370px] md:h-[400px] lg:h-[430px]";
   const cardWidth = isInvertedRadial
-    ? "w-[260px] sm:w-[285px] md:w-[310px] lg:w-[350px]"
+    ? "w-[260px] sm:w-[285px] md:w-[290px] lg:w-[330px]"
     : isExpanded
     ? "w-[82vw] max-w-[340px] md:max-w-none md:w-[480px] lg:w-[600px]"
     : "w-[80vw] max-w-[330px] md:max-w-none md:w-[400px] lg:w-[490px]";
   const cardHeight = isInvertedRadial
-    ? "h-[330px] md:h-[360px] lg:h-[380px]"
+    ? "h-[310px] md:h-[340px] lg:h-[360px]"
     : "h-[92%]";
   const stepX = isMobile ? 215 : isExpanded ? 380 : 320;
 
@@ -229,10 +296,14 @@ export function LiquidGlassCarousel({
 
   return (
     <div
+      ref={containerRef}
       role="region"
       aria-roledescription="carousel"
       aria-label="Projects Liquid Glass Carousel"
       onKeyDown={handleKeyDown}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+      onWheel={handleWheel}
       tabIndex={0}
       className="focus:outline-none"
     >
@@ -241,7 +312,7 @@ export function LiquidGlassCarousel({
         {isInvertedRadial && (
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute bottom-10 left-1/2 h-[420px] w-[420px] -translate-x-1/2 rounded-full border border-dashed border-[#F4D9A0]/20 opacity-65 md:h-[700px] md:w-[700px] lg:h-[820px] lg:w-[820px]"
+            className="pointer-events-none absolute bottom-12 left-1/2 h-[420px] w-[420px] -translate-x-1/2 rounded-full border border-dashed border-[#F4D9A0]/20 opacity-65 md:bottom-10 md:h-[760px] md:w-[760px] lg:h-[900px] lg:w-[900px]"
           >
             <div className="absolute inset-6 rounded-full border border-[#F4D9A0]/15 md:inset-8" />
           </div>
@@ -282,9 +353,9 @@ export function LiquidGlassCarousel({
             if (isInvertedRadial) {
               const angleDeg = offset * (isMobile ? 28 : 33);
               const angleRad = (angleDeg * Math.PI) / 180;
-              const radiusX = isMobile ? 165 : 420;
-              const radiusY = isMobile ? 210 : 390;
-              const baseOffset = isMobile ? 36 : 74;
+              const radiusX = isMobile ? 165 : 435;
+              const radiusY = isMobile ? 175 : 390;
+              const baseOffset = isMobile ? 28 : 78;
 
               x = Math.sin(angleRad) * radiusX;
               y = -(1 - Math.cos(angleRad)) * radiusY + baseOffset;
@@ -309,7 +380,7 @@ export function LiquidGlassCarousel({
                 ? 1
                 : absOffset === 1
                 ? 0.86
-                : 0.48;
+                : 0.52;
               rotate = -offset * (isMobile ? 10 : 14);
               rotateY = offset * (isMobile ? 6 : 10);
             }
@@ -319,11 +390,16 @@ export function LiquidGlassCarousel({
             return (
               <motion.div
                 key={item.id}
+                initial={
+                  isInvertedRadial && !prefersReducedMotion
+                    ? { opacity: 0, y: -40, scale: 0.85 }
+                    : false
+                }
                 animate={{ x, y, scale, opacity, rotate, rotateY, zIndex }}
                 transition={
                   prefersReducedMotion
                     ? { duration: 0 }
-                    : { ...SPRING_TACTILE, opacity: { duration: 0.3 } }
+                    : { ...SPRING_TACTILE, opacity: { duration: 0.35 } }
                 }
                 style={{
                   zIndex,
@@ -344,7 +420,7 @@ export function LiquidGlassCarousel({
         <SliderProgress
           items={progressItems}
           activeIndex={activeIndex}
-          onSelect={goTo}
+          onSelect={(idx) => goTo(idx, true)}
           announcement={`Project ${activeIndex + 1} of ${total}: ${
             items[activeIndex].title
           }`}
@@ -353,10 +429,16 @@ export function LiquidGlassCarousel({
         <div className="flex flex-wrap items-center gap-4">
           {total > 1 && (
             <SliderControls
-              onPrev={handlePrev}
-              onNext={handleNext}
+              onPrev={() => handlePrev(true)}
+              onNext={() => handleNext(true)}
+              isPlaying={
+                isInvertedRadial ? isAutoplay && !userPaused : undefined
+              }
+              onTogglePlay={isInvertedRadial ? togglePlay : undefined}
               prevLabel="Previous project"
               nextLabel="Next project"
+              playLabel="Play project dial"
+              pauseLabel="Pause project dial"
             />
           )}
           {viewAllHref && (
