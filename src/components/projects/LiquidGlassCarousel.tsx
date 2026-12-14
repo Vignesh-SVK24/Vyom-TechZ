@@ -96,7 +96,7 @@ export function LiquidGlassCarousel({
   const isExpanded = variant === "expanded";
   const isInvertedRadial = radialMode === "inverted";
   const stageHeight = isInvertedRadial
-    ? "h-[410px] md:h-[470px] lg:h-[510px]"
+    ? "h-[430px] md:h-[500px] lg:h-[540px]"
     : isExpanded
     ? "h-[410px] md:h-[450px] lg:h-[490px]"
     : "h-[370px] md:h-[400px] lg:h-[430px]";
@@ -253,7 +253,9 @@ export function LiquidGlassCarousel({
           dragElastic={0.14}
           onDragEnd={handleDragEnd}
           style={isInvertedRadial ? { perspective: 1200 } : undefined}
-          className={`relative mx-auto flex ${stageHeight} w-full max-w-6xl cursor-grab active:cursor-grabbing items-center justify-center overflow-hidden`}
+          className={`relative mx-auto flex ${stageHeight} w-full max-w-6xl cursor-grab active:cursor-grabbing items-center justify-center ${
+            isInvertedRadial ? "overflow-x-clip" : "overflow-hidden"
+          }`}
         >
           {items.map((item, index) => {
             const offset = getWrappedOffset(index, activeIndex, total);
@@ -278,11 +280,11 @@ export function LiquidGlassCarousel({
             let rotateY = 0;
 
             if (isInvertedRadial) {
-              const angleDeg = offset * (isMobile ? 26 : 30);
+              const angleDeg = offset * (isMobile ? 28 : 33);
               const angleRad = (angleDeg * Math.PI) / 180;
-              const radiusX = isMobile ? 165 : 365;
-              const radiusY = isMobile ? 165 : 275;
-              const baseOffset = isMobile ? 26 : 44;
+              const radiusX = isMobile ? 165 : 420;
+              const radiusY = isMobile ? 210 : 390;
+              const baseOffset = isMobile ? 36 : 74;
 
               x = Math.sin(angleRad) * radiusX;
               y = -(1 - Math.cos(angleRad)) * radiusY + baseOffset;
@@ -301,13 +303,13 @@ export function LiquidGlassCarousel({
                 ? absOffset === 0
                   ? 1
                   : absOffset === 1
-                  ? 0.72
+                  ? 0.74
                   : 0
                 : absOffset === 0
                 ? 1
                 : absOffset === 1
-                ? 0.82
-                : 0.42;
+                ? 0.86
+                : 0.48;
               rotate = -offset * (isMobile ? 10 : 14);
               rotateY = offset * (isMobile ? 6 : 10);
             }
