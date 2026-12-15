@@ -6,6 +6,7 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { InitialLoader } from "@/components/motion/InitialLoader";
 import { CustomCursor } from "@/components/motion/CustomCursor";
+import { PageTransitionProvider } from "@/components/motion/PageTransitionProvider";
 import { SITE_CONFIG } from "@/data/site";
 
 const sora = Sora({
@@ -116,6 +117,7 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col selection:bg-[#C8792C] selection:text-white">
         <ThemeProvider>
           <InitialLoader />
+          <PageTransitionProvider />
           <CustomCursor />
           <Navbar />
           <main className="flex-1">{children}</main>
